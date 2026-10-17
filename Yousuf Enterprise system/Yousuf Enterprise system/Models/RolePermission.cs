@@ -37,10 +37,11 @@ public static class Modules
     public const string BankTransactions = "BankTransactions";
     public const string Expenses = "Expenses";
     public const string Dasti = "Dasti";
+    public const string Loans = "Loans";
 
     public static readonly string[] All =
     {
         Dashboard, Parties, Products, OwnedStock, Sales, Ledgers,
-        Reports, BankAccounts, BankTransactions, Expenses, Dasti
+        Reports, BankAccounts, BankTransactions, Expenses, Dasti, Loans
     };
 }

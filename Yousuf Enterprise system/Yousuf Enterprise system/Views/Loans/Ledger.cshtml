@@ -1,0 +1,120 @@
+@using Yousuf_Enterprise_system.Services
+@model List<LoanLedgerLine>
+@{
+    var s = (PartyLoanSummary)ViewBag.Summary;
+    ViewData["Title"] = $"Loan ledger — {s.PartyName}";
+    var isAdmin = User.IsInRole(AppRoles.SuperAdmin);
+
+    var cards = new[]
+    {
+        (Label: "Principal received", Value: s.Principal, Tone: "blue", Icon: "bi-box-arrow-in-down"),
+        (Label: "Commission / extra", Value: s.Charges, Tone: "amber", Icon: "bi-percent"),
+        (Label: "Total payable", Value: s.TotalPayable, Tone: "purple", Icon: "bi-calculator"),
+        (Label: "Total returned", Value: s.Returned, Tone: "green", Icon: "bi-arrow-return-left"),
+        (Label: "Outstanding", Value: s.Outstanding, Tone: "red", Icon: "bi-hourglass-split")
+    };
+}
+
+@if (TempData["Error"] is string error)
+{
+    <div class="alert alert-danger" role="alert"><i class="bi bi-exclamation-triangle me-1"></i>@error</div>
+}
+
+<div class="list-toolbar">
+    <div class="list-toolbar-actions">
+        <a class="btn btn-outline-secondary" asp-action="Index"><i class="bi bi-arrow-left"></i> All parties</a>
+        <a class="btn btn-success" asp-action="Create" asp-route-partyId="@s.PartyId" data-modal><i class="bi bi-plus-lg"></i> New loan</a>
+        @if (s.Outstanding > 0)
+        {
+            <a class="btn btn-outline-success" asp-action="Return" asp-route-partyId="@s.PartyId" data-modal><i class="bi bi-arrow-return-left"></i> Return payment</a>
+        }
+    </div>
+    <div class="list-toolbar-filters">
+        <a class="btn btn-outline-danger" asp-action="LedgerExport" asp-route-partyId="@s.PartyId" asp-route-format="pdf"><i class="bi bi-file-earmark-pdf"></i> PDF</a>
+        <a class="btn btn-outline-success" asp-action="LedgerExport" asp-route-partyId="@s.PartyId" asp-route-format="xlsx"><i class="bi bi-file-earmark-excel"></i> Excel</a>
+        <a class="btn btn-outline-secondary" asp-action="LedgerExport" asp-route-partyId="@s.PartyId" asp-route-format="csv"><i class="bi bi-filetype-csv"></i> CSV</a>
+    </div>
+</div>
+
+<div class="mb-3">
+    <h2 class="h5 mb-0">@s.PartyName</h2>
+    @if (!string.IsNullOrWhiteSpace(s.Contact))
+    {
+        <div class="text-muted"><i class="bi bi-telephone"></i> @s.Contact</div>
+    }
+</div>
+
+<div class="row g-3 mb-3">
+    @foreach (var card in cards)
+    {
+        <div class="col-6 col-xl">
+            <div class="kpi-card" data-tone="@card.Tone">
+                <div class="kpi-icon"><i class="bi @card.Icon"></i></div>
+                <div class="kpi-body">
+                    <div class="kpi-label">@card.Label</div>
+                    <div class="kpi-value" title="@card.Value.ToString("N0")">@card.Value.ToString("N0")</div>
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+<div class="table-card">
+<div class="table-responsive">
+<table class="table table-striped align-middle">
+    <thead>
+        <tr>
+            <th>Date</th><th>Type</th><th>Reference</th><th>Description</th>
+            <th class="text-end">Principal</th><th class="text-end">Commission / extra</th><th class="text-end">Returned</th><th class="text-end">Balance</th>
+            @if (isAdmin) { <th></th> }
+        </tr>
+    </thead>
+    <tbody>
+    @if (!Model.Any())
+    {
+        <tr class="empty-row"><td colspan="@(isAdmin ? 9 : 8)">No loans or payments for this party yet.</td></tr>
+    }
+    @foreach (var line in Model)
+    {
+        <tr class="@(line.IsVoided ? "text-muted" : null)">
+            <td class="text-nowrap">@line.Date.ToString("dd-MMM-yyyy")</td>
+            <td>
+                @if (line.IsVoided) { <span class="status-pill" data-tone="red">Voided</span> }
+                else if (line.IsLoan) { <span class="status-pill" data-tone="blue">Loan</span> }
+                else { <span class="status-pill" data-tone="green">Return</span> }
+            </td>
+            <td class="text-nowrap">@line.Reference</td>
+            <td>
+                @line.Description
+                @if (line.IsVoided)
+                {
+                    <div class="small text-danger">@line.VoidNote</div>
+                }
+            </td>
+            <td class="text-end">@(line.IsLoan ? line.Principal.ToString("N0") : "-")</td>
+            <td class="text-end">@(line.IsLoan && line.Charges > 0 ? line.Charges.ToString("N0") : "-")</td>
+            <td class="text-end">@(line.IsLoan ? "-" : line.Returned.ToString("N0"))</td>
+            <td class="text-end"><strong>@line.Balance.ToString("N0")</strong></td>
+            @if (isAdmin)
+            {
+                <td class="text-end">
+                    @if (!line.IsVoided)
+                    {
+                        <details class="void-box">
+                            <summary class="btn btn-sm btn-outline-danger">Void</summary>
+                            <form asp-action="@(line.IsLoan ? "VoidLoan" : "VoidRepayment")" asp-route-id="@line.Id" method="post" class="mt-2 text-start"
+                                  data-confirm-title="Void @line.Reference?" data-confirm="It stays in the history but no longer counts toward any balance. This is recorded in the audit log." data-confirm-ok="Void" data-confirm-variant="danger">
+                                <input class="form-control form-control-sm mb-1" name="reason" maxlength="500" placeholder="Reason (required)" aria-label="Reason for voiding @line.Reference" required />
+                                <button class="btn btn-sm btn-danger w-100">Confirm void</button>
+                            </form>
+                        </details>
+                    }
+                </td>
+            }
+        </tr>
+    }
+    </tbody>
+</table>
+</div>
+</div>
+<p class="small text-muted mt-2">Every balance is recalculated from the saved transactions. Return payments reduce the party's overall balance — they are not tied to a particular loan.</p>

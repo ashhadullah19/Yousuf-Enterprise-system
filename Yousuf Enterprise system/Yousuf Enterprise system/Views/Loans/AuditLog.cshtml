@@ -1,0 +1,39 @@
+@model Yousuf_Enterprise_system.ViewModels.PagedResult<AuditLog>
+@{
+    ViewData["Title"] = "Loan audit log";
+}
+
+<div class="list-toolbar">
+    <div class="list-toolbar-actions">
+        <a class="btn btn-outline-secondary" asp-action="Index"><i class="bi bi-arrow-left"></i> Loans</a>
+    </div>
+</div>
+
+<p class="text-muted small">Every loan, return payment and void is recorded here and can't be edited.</p>
+
+<div class="table-card">
+<div class="table-responsive">
+<table class="table table-striped align-middle">
+    <thead><tr><th>When</th><th>User</th><th>Action</th><th>Reference</th><th>Details</th></tr></thead>
+    <tbody>
+    @if (!Model.Items.Any())
+    {
+        <tr class="empty-row"><td colspan="5">Nothing recorded yet.</td></tr>
+    }
+    @foreach (var entry in Model.Items)
+    {
+        <tr>
+            <td class="text-nowrap">@entry.Timestamp.ToLocalTime().ToString("dd-MMM-yyyy hh:mm tt")</td>
+            <td>@entry.UserName</td>
+            <td>
+                <span class="status-pill" data-tone="@(entry.Action.EndsWith("Voided") ? "red" : "green")">@entry.Action</span>
+            </td>
+            <td class="text-nowrap">@entry.Reference</td>
+            <td>@entry.Details</td>
+        </tr>
+    }
+    </tbody>
+</table>
+</div>
+<partial name="_Pagination" model="Model" />
+</div>

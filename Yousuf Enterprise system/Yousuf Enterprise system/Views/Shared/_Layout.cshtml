@@ -43,6 +43,7 @@
                 <a class="nav-link @(IsActive("BankAccounts") ? "active" : "")" asp-controller="BankAccounts" asp-action="Index" title="Bank Accounts"><i class="bi bi-bank"></i> <span class="label">Bank Accounts</span></a>
                 <a class="nav-link @(IsActive("Expenses") ? "active" : "")" asp-controller="Expenses" asp-action="Index" title="Expenses"><i class="bi bi-cash-stack"></i> <span class="label">Expenses</span></a>
                 <a class="nav-link @(IsActive("Dasti") ? "active" : "")" asp-controller="Dasti" asp-action="Index" title="Dasti"><i class="bi bi-wallet2"></i> <span class="label">Dasti</span></a>
+                <a class="nav-link @(IsActive("Loans") ? "active" : "")" asp-controller="Loans" asp-action="Index" title="Loans"><i class="bi bi-piggy-bank"></i> <span class="label">Loans</span></a>
                 @if (User.IsInRole(AppRoles.SuperAdmin))
                 {
                     <div class="nav-section"><span class="label">Administration</span></div>

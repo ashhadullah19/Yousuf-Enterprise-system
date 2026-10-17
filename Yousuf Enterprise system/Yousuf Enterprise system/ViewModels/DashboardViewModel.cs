@@ -93,6 +93,9 @@ public class DashboardViewModel
     public List<PurchasePaymentReminder> PurchaseReminders { get; set; } = new();
     public List<ChequeReminder> ChequeReminders { get; set; } = new();
     public List<CommissionReminder> CommissionReminders { get; set; } = new();
+
+    // Null when the viewer has no access to the Loans module.
+    public Yousuf_Enterprise_system.Services.LoanDashboardData? Loans { get; set; }
 }
 
 public class ProductStockAlert

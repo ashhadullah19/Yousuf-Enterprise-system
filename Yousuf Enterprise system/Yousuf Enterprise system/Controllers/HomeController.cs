@@ -14,11 +14,15 @@ public class HomeController : Controller
 {
     private readonly ApplicationDbContext _db;
     private readonly ILedgerService _ledger;
+    private readonly ILoanService _loans;
+    private readonly IPermissionService _permissions;
 
-    public HomeController(ApplicationDbContext db, ILedgerService ledger)
+    public HomeController(ApplicationDbContext db, ILedgerService ledger, ILoanService loans, IPermissionService permissions)
     {
         _db = db;
         _ledger = ledger;
+        _loans = loans;
+        _permissions = permissions;
     }
 
     public async Task<IActionResult> Index()
@@ -46,6 +50,7 @@ public class HomeController : Controller
             PurchaseReminders = await SupplierRemindersAsync(today, reminderCutoff),
             ChequeReminders = await ChequeRemindersAsync(today, reminderCutoff),
             CommissionReminders = await CommissionRemindersAsync(),
+            Loans = await _permissions.HasAccessAsync(User, Modules.Loans, false) ? await _loans.GetDashboardAsync() : null,
             RecentInvoices = await _db.SalesInvoices.AsNoTracking()
                 .Include(i => i.Buyer)
                 .Include(i => i.Product)

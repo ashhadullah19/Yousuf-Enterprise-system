@@ -3,82 +3,145 @@
     ViewData["Title"] = "System settings";
 }
 
-<form asp-action="Index" method="post" enctype="multipart/form-data" class="app-form app-form-narrow"
+<div class="settings-intro">
+    <h1 class="settings-title">System settings</h1>
+    <p class="settings-subtitle">Company details, defaults and backup preferences used across invoices, forms and reports.</p>
+</div>
+
+<form asp-action="Index" method="post" enctype="multipart/form-data" class="app-form settings-form"
       data-confirm-title="Save settings?"
       data-confirm="These details are used on invoices and forms from now on."
       data-confirm-ok="Yes, save settings">
     <div asp-validation-summary="All" class="text-danger"></div>
     <input type="hidden" asp-for="Id" />
 
-    <section class="form-section">
-        <div class="form-section-title"><i class="bi bi-building"></i> Company</div>
-        <div class="row g-3">
-            <div class="col-md-6">
-                <label asp-for="CompanyName" class="form-label required"></label>
-                <input asp-for="CompanyName" class="form-control" />
-                <span asp-validation-for="CompanyName" class="text-danger"></span>
-            </div>
-            <div class="col-md-6">
-                <label asp-for="ContactNumbers" class="form-label"></label>
-                <input asp-for="ContactNumbers" class="form-control" />
-            </div>
-            <div class="col-12">
-                <label asp-for="Address" class="form-label"></label>
-                <textarea asp-for="Address" class="form-control" rows="2"></textarea>
-            </div>
-        </div>
-    </section>
-
-    <section class="form-section">
-        <div class="form-section-title"><i class="bi bi-sliders"></i> Defaults</div>
-        <div class="row g-3">
-            <div class="col-md-6">
-                <label asp-for="DefaultGstPercentage" class="form-label"></label>
-                <input asp-for="DefaultGstPercentage" class="form-control" />
-            </div>
-            <div class="col-md-6">
-                <label asp-for="BagWeightKg" class="form-label"></label>
-                <input asp-for="BagWeightKg" class="form-control" />
-                <div class="form-text">Used on Owned Purchase to show the KG equivalent of the Bags count.</div>
-            </div>
-        </div>
-    </section>
-
-    <section class="form-section">
-        <div class="form-section-title"><i class="bi bi-image"></i> Branding</div>
-        <label class="form-label" for="logo">Logo</label>
-        <input type="file" id="logo" name="logo" class="form-control" accept=".png,.jpg,.jpeg,.gif,.svg,.webp" />
-        <div class="form-text">PNG, JPG, GIF, SVG or WEBP.</div>
-        @if (!string.IsNullOrEmpty(Model.LogoPath))
-        {
-            <img src="~/@Model.LogoPath?v=@DateTime.Now.Ticks" alt="Current logo" class="mt-2" style="max-height:80px;" />
-        }
-    </section>
-
-    <section class="form-section">
-        <div class="form-section-title"><i class="bi bi-cash-stack"></i> Expense types</div>
-        <p class="text-muted small mb-2">The list of types offered in the Expense form and the Expenses report.</p>
-        <a class="btn btn-outline-secondary" asp-action="ExpenseTypes"><i class="bi bi-list-ul"></i> Manage expense types</a>
-    </section>
-
-    <section class="form-section">
-        <div class="form-section-title"><i class="bi bi-cloud-arrow-up"></i> Backup</div>
-        <div class="row g-3">
-            <div class="col-12">
-                <label asp-for="GoogleDriveFolderLink" class="form-label"></label>
-                <input asp-for="GoogleDriveFolderLink" class="form-control" placeholder="https://drive.google.com/drive/folders/..." />
-                <span asp-validation-for="GoogleDriveFolderLink" class="text-danger"></span>
-                <div class="form-text">
-                    Shown on the <a asp-controller="Backups" asp-action="Index">Backups</a> page as a reminder of where to upload backup files.
-                    Automatic upload to Drive isn't wired up yet — backups are downloaded from that page and uploaded here manually.
+    <div class="settings-grid">
+        <section class="settings-card">
+            <header class="settings-card-head">
+                <span class="settings-card-icon" data-tone="green"><i class="bi bi-building"></i></span>
+                <div>
+                    <h2>Company</h2>
+                    <p>Printed at the top of invoices, vouchers and PDF reports.</p>
+                </div>
+            </header>
+            <div class="row g-3">
+                <div class="col-12">
+                    <label asp-for="CompanyName" class="form-label required"></label>
+                    <input asp-for="CompanyName" class="form-control" />
+                    <span asp-validation-for="CompanyName" class="text-danger"></span>
+                </div>
+                <div class="col-12">
+                    <label asp-for="ContactNumbers" class="form-label"></label>
+                    <input asp-for="ContactNumbers" class="form-control" />
+                </div>
+                <div class="col-12">
+                    <label asp-for="Address" class="form-label"></label>
+                    <textarea asp-for="Address" class="form-control" rows="3"></textarea>
                 </div>
             </div>
-        </div>
-    </section>
+        </section>
 
-    <div class="form-actions">
+        <section class="settings-card">
+            <header class="settings-card-head">
+                <span class="settings-card-icon" data-tone="purple"><i class="bi bi-image"></i></span>
+                <div>
+                    <h2>Branding</h2>
+                    <p>Your logo, shown on invoices and documents.</p>
+                </div>
+            </header>
+            <div class="logo-box" id="logoBox">
+                @if (!string.IsNullOrEmpty(Model.LogoPath))
+                {
+                    <img id="logoPreview" src="~/@Model.LogoPath?v=@DateTime.Now.Ticks" alt="Current logo" />
+                }
+                else
+                {
+                    <img id="logoPreview" alt="Logo preview" hidden />
+                    <span class="logo-placeholder" id="logoPlaceholder"><i class="bi bi-image"></i> No logo uploaded</span>
+                }
+            </div>
+            <label class="form-label" for="logo">Upload new logo</label>
+            <input type="file" id="logo" name="logo" class="form-control" accept=".png,.jpg,.jpeg,.gif,.svg,.webp" />
+            <div class="form-text">PNG, JPG, GIF, SVG or WEBP.</div>
+        </section>
+
+        <section class="settings-card">
+            <header class="settings-card-head">
+                <span class="settings-card-icon" data-tone="blue"><i class="bi bi-sliders"></i></span>
+                <div>
+                    <h2>Defaults</h2>
+                    <p>Starting values for new invoices and purchases.</p>
+                </div>
+            </header>
+            <div class="row g-3">
+                <div class="col-sm-6">
+                    <label asp-for="DefaultGstPercentage" class="form-label"></label>
+                    <input asp-for="DefaultGstPercentage" class="form-control" inputmode="decimal" />
+                </div>
+                <div class="col-sm-6">
+                    <label asp-for="BagWeightKg" class="form-label"></label>
+                    <input asp-for="BagWeightKg" class="form-control" inputmode="decimal" />
+                </div>
+                <div class="col-12">
+                    <div class="form-text mt-0">Bag weight is used on Owned Purchase to show the KG equivalent of the Bags count.</div>
+                </div>
+            </div>
+        </section>
+
+        <section class="settings-card">
+            <header class="settings-card-head">
+                <span class="settings-card-icon" data-tone="orange"><i class="bi bi-cash-stack"></i></span>
+                <div>
+                    <h2>Expense types</h2>
+                    <p>The list offered in the Expense form and the Expenses report.</p>
+                </div>
+            </header>
+            <a class="btn btn-outline-secondary settings-card-action" asp-action="ExpenseTypes"><i class="bi bi-list-ul"></i> Manage expense types</a>
+        </section>
+
+        <section class="settings-card settings-card-wide">
+            <header class="settings-card-head">
+                <span class="settings-card-icon" data-tone="teal"><i class="bi bi-cloud-arrow-up"></i></span>
+                <div>
+                    <h2>Backup</h2>
+                    <p>Where backup files should be kept.</p>
+                </div>
+            </header>
+            <label asp-for="GoogleDriveFolderLink" class="form-label"></label>
+            <input asp-for="GoogleDriveFolderLink" class="form-control" placeholder="https://drive.google.com/drive/folders/..." inputmode="url" />
+            <span asp-validation-for="GoogleDriveFolderLink" class="text-danger"></span>
+            <div class="form-text">
+                Shown on the <a asp-controller="Backups" asp-action="Index">Backups</a> page as a reminder of where to upload backup files.
+                Automatic upload to Drive isn't wired up yet — backups are downloaded from that page and uploaded here manually.
+            </div>
+        </section>
+    </div>
+
+    <div class="settings-savebar">
+        <span class="settings-savebar-note d-none d-sm-inline"><i class="bi bi-info-circle"></i> Changes apply to new documents from now on.</span>
         <button class="btn btn-success" type="submit"><i class="bi bi-check2"></i> Save settings</button>
     </div>
 </form>
 
-@section Scripts { <partial name="_ValidationScriptsPartial" /> }
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        (function () {
+            const input = document.getElementById('logo');
+            const preview = document.getElementById('logoPreview');
+            const placeholder = document.getElementById('logoPlaceholder');
+            if (!input || !preview) return;
+            input.addEventListener('change', function () {
+                const file = input.files && input.files[0];
+                if (!file || !file.type.startsWith('image/')) return;
+                const reader = new FileReader();
+                reader.onload = function (e) {
+                    preview.src = e.target.result;
+                    preview.hidden = false;
+                    if (placeholder) placeholder.hidden = true;
+                };
+                reader.readAsDataURL(file);
+            });
+        })();
+    </script>
+}

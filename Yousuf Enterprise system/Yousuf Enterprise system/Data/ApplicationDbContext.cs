@@ -25,6 +25,9 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser>
     public DbSet<Expense> Expenses => Set<Expense>();
     public DbSet<ExpenseType> ExpenseTypes => Set<ExpenseType>();
     public DbSet<DastiEntry> DastiEntries => Set<DastiEntry>();
+    public DbSet<LoanReceived> LoansReceived => Set<LoanReceived>();
+    public DbSet<LoanRepayment> LoanRepayments => Set<LoanRepayment>();
+    public DbSet<AuditLog> AuditLogs => Set<AuditLog>();
     protected override void OnModelCreating(ModelBuilder builder)
     {
         base.OnModelCreating(builder);
@@ -102,6 +105,19 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser>
             .HasForeignKey(e => e.ExpenseTypeId)
             .OnDelete(DeleteBehavior.Restrict);
         builder.Entity<ExpenseType>().HasIndex(t => t.Name).IsUnique();
+        builder.Entity<LoanReceived>()
+            .HasOne(l => l.Party)
+            .WithMany()
+            .HasForeignKey(l => l.PartyId)
+            .OnDelete(DeleteBehavior.Restrict);
+        builder.Entity<LoanReceived>().HasIndex(l => l.LoanNumber).IsUnique();
+        builder.Entity<LoanRepayment>()
+            .HasOne(r => r.Party)
+            .WithMany()
+            .HasForeignKey(r => r.PartyId)
+            .OnDelete(DeleteBehavior.Restrict);
+        builder.Entity<LoanRepayment>().HasIndex(r => r.RepaymentNumber).IsUnique();
+        builder.Entity<AuditLog>().HasIndex(a => a.Timestamp);
         builder.Entity<BankTransaction>()
             .HasOne(t => t.BankAccount)
             .WithMany()

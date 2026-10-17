@@ -1,0 +1,90 @@
+@using Yousuf_Enterprise_system.Services
+@model TabularReport
+@{
+    ViewData["Title"] = Model.Title;
+    var kind = (string)ViewBag.Kind;
+    var action = kind == "received" ? "LoanReceivedReport" : "ReturnPaymentReport";
+    var partyId = ViewBag.PartyId as int?;
+    var rightAligned = Model.Headers.Select((_, i) => Model.Rows.Any(r => r[i] is decimal)).ToArray();
+
+    string Cell(object? v) => v switch
+    {
+        null => "",
+        DateTime d => d.ToString("dd-MMM-yyyy"),
+        decimal m => m.ToString("N0"),
+        _ => v.ToString() ?? ""
+    };
+}
+
+<div class="list-toolbar">
+    <div class="list-toolbar-actions">
+        <a class="btn btn-outline-secondary" asp-action="Index"><i class="bi bi-arrow-left"></i> Loans</a>
+        <a class="btn @(kind == "received" ? "btn-success" : "btn-outline-secondary")" asp-action="LoanReceivedReport">Loan received</a>
+        <a class="btn @(kind == "returns" ? "btn-success" : "btn-outline-secondary")" asp-action="ReturnPaymentReport">Return payments</a>
+    </div>
+    <form class="list-toolbar-filters" method="get" asp-action="@action">
+        <select name="partyId" class="form-select" asp-items="ViewBag.Parties" aria-label="Party">
+            <option value="">All parties</option>
+        </select>
+        <input type="date" name="from" class="form-control" value="@ViewBag.From" aria-label="Start date" title="Start date" />
+        <span class="filter-label">to</span>
+        <input type="date" name="to" class="form-control" value="@ViewBag.To" aria-label="End date" title="End date" />
+        <button class="btn btn-outline-secondary">Apply</button>
+        <a class="btn btn-light" asp-action="@action">Reset</a>
+    </form>
+</div>
+
+<div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
+    <div class="text-muted small">
+        @foreach (var subtitle in Model.Subtitles)
+        {
+            <div>@subtitle</div>
+        }
+    </div>
+    <div class="d-flex gap-2">
+        <a class="btn btn-sm btn-outline-danger" asp-action="@action" asp-route-partyId="@partyId" asp-route-from="@ViewBag.From" asp-route-to="@ViewBag.To" asp-route-format="pdf"><i class="bi bi-file-earmark-pdf"></i> PDF</a>
+        <a class="btn btn-sm btn-outline-success" asp-action="@action" asp-route-partyId="@partyId" asp-route-from="@ViewBag.From" asp-route-to="@ViewBag.To" asp-route-format="xlsx"><i class="bi bi-file-earmark-excel"></i> Excel</a>
+        <a class="btn btn-sm btn-outline-secondary" asp-action="@action" asp-route-partyId="@partyId" asp-route-from="@ViewBag.From" asp-route-to="@ViewBag.To" asp-route-format="csv"><i class="bi bi-filetype-csv"></i> CSV</a>
+    </div>
+</div>
+
+<div class="table-card">
+<div class="table-responsive">
+<table class="table table-striped align-middle">
+    <thead>
+        <tr>
+            @for (var i = 0; i < Model.Headers.Count; i++)
+            {
+                <th class="@(rightAligned[i] ? "text-end" : null)">@Model.Headers[i]</th>
+            }
+        </tr>
+    </thead>
+    <tbody>
+    @if (!Model.Rows.Any())
+    {
+        <tr class="empty-row"><td colspan="@Model.Headers.Count">No records match these filters.</td></tr>
+    }
+    @foreach (var row in Model.Rows)
+    {
+        <tr>
+            @for (var i = 0; i < row.Length; i++)
+            {
+                <td class="@(rightAligned[i] ? "text-end" : null)">@Cell(row[i])</td>
+            }
+        </tr>
+    }
+    </tbody>
+    @if (Model.Totals is not null)
+    {
+        <tfoot>
+            <tr>
+                @for (var i = 0; i < Model.Totals.Length; i++)
+                {
+                    <th class="@(rightAligned[i] ? "text-end" : null)">@Cell(Model.Totals[i])</th>
+                }
+            </tr>
+        </tfoot>
+    }
+</table>
+</div>
+</div>

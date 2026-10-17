@@ -1,0 +1,99 @@
+@model LoanRepayment
+@{
+    ViewData["Title"] = "Return payment";
+}
+
+<form asp-action="Return" method="post" class="app-form"
+      data-confirm-title="Record this return payment?"
+      data-confirm="It reduces the party's outstanding balance and can't be edited later (only voided by a Super Admin)."
+      data-confirm-ok="Yes, record payment">
+    <div asp-validation-summary="All" class="text-danger"></div>
+
+    <section class="form-section">
+        <div class="form-section-title"><i class="bi bi-arrow-return-left"></i> Return payment</div>
+        <div class="row g-3">
+            <div class="col-md-8">
+                <label asp-for="PartyId" class="form-label required"></label>
+                <select asp-for="PartyId" asp-items="ViewBag.Parties" class="form-select" id="returnParty">
+                    <option value="0">-- select party --</option>
+                </select>
+                <span asp-validation-for="PartyId" class="text-danger"></span>
+            </div>
+            <div class="col-md-4">
+                <label asp-for="PaymentDate" class="form-label required"></label>
+                <input asp-for="PaymentDate" type="date" class="form-control" max="@DateTime.Today.ToString("yyyy-MM-dd")" />
+                <span asp-validation-for="PaymentDate" class="text-danger"></span>
+            </div>
+
+            <div class="col-12">
+                <div class="form-summary">
+                    <div class="row g-2 text-center">
+                        <div class="col-4"><div class="small text-muted">Total payable</div><strong id="balPayable">-</strong></div>
+                        <div class="col-4"><div class="small text-muted">Already returned</div><strong id="balReturned">-</strong></div>
+                        <div class="col-4"><div class="small text-muted">Outstanding</div><strong id="balOutstanding" class="amount-debit">-</strong></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-6">
+                <label asp-for="Amount" class="form-label required"></label>
+                <input asp-for="Amount" class="form-control" id="returnAmount" inputmode="decimal" />
+                <span asp-validation-for="Amount" class="text-danger"></span>
+                <small class="text-muted" id="afterBalance"></small>
+            </div>
+            <div class="col-md-6">
+                <label asp-for="Remarks" class="form-label"></label>
+                <input asp-for="Remarks" class="form-control" />
+                <span asp-validation-for="Remarks" class="text-danger"></span>
+            </div>
+        </div>
+    </section>
+
+    <div class="form-actions">
+        <a class="btn btn-light" asp-action="Index" data-modal-cancel>Cancel</a>
+        <button class="btn btn-success" type="submit"><i class="bi bi-check2"></i> Record payment</button>
+    </div>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        (function () {
+            const party = document.getElementById('returnParty');
+            const amount = document.getElementById('returnAmount');
+            const after = document.getElementById('afterBalance');
+            const fmt = n => Math.round(n).toLocaleString('en-US');
+            const url = '@Url.Action("PartyBalance", "Loans")';
+            let outstanding = null;
+
+            function showAfter() {
+                if (outstanding === null) { after.textContent = ''; return; }
+                const value = parseFloat(amount.value) || 0;
+                after.textContent = value > outstanding
+                    ? 'More than the outstanding balance (' + fmt(outstanding) + ').'
+                    : 'Balance after this payment: ' + fmt(outstanding - value);
+                after.className = value > outstanding ? 'text-danger' : 'text-muted';
+            }
+
+            async function loadBalance() {
+                outstanding = null;
+                ['balPayable', 'balReturned', 'balOutstanding'].forEach(id => document.getElementById(id).textContent = '-');
+                if (!party.value || party.value === '0') { showAfter(); return; }
+                try {
+                    const response = await fetch(url + '?partyId=' + encodeURIComponent(party.value), { headers: { 'X-Requested-With': 'XMLHttpRequest' } });
+                    if (!response.ok) throw new Error();
+                    const data = await response.json();
+                    outstanding = data.outstanding;
+                    document.getElementById('balPayable').textContent = fmt(data.payable);
+                    document.getElementById('balReturned').textContent = fmt(data.returned);
+                    document.getElementById('balOutstanding').textContent = fmt(data.outstanding);
+                } catch (e) { /* the server re-checks the balance when the payment is saved */ }
+                showAfter();
+            }
+
+            party.addEventListener('change', loadBalance);
+            amount.addEventListener('input', showAfter);
+            loadBalance();
+        })();
+    </script>
+}

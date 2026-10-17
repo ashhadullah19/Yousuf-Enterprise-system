@@ -1,0 +1,96 @@
+@model LoanReceived
+@{
+    ViewData["Title"] = "New loan received";
+}
+
+<form asp-action="Create" method="post" class="app-form"
+      data-confirm-title="Record this loan?"
+      data-confirm="It is added to the party's consolidated loan account and can't be edited later (only voided by a Super Admin)."
+      data-confirm-ok="Yes, record loan">
+    <div asp-validation-summary="All" class="text-danger"></div>
+
+    <section class="form-section">
+        <div class="form-section-title"><i class="bi bi-box-arrow-in-down"></i> Loan received</div>
+        <div class="row g-3">
+            <div class="col-md-8">
+                <label asp-for="PartyId" class="form-label required"></label>
+                <select asp-for="PartyId" asp-items="ViewBag.Parties" class="form-select">
+                    <option value="0">-- select party --</option>
+                </select>
+                <span asp-validation-for="PartyId" class="text-danger"></span>
+                <small class="text-muted">Not listed? <a asp-controller="Parties" asp-action="Create" target="_blank">Add a new party</a>, then reopen this form.</small>
+            </div>
+            <div class="col-md-4">
+                <label asp-for="LoanDate" class="form-label required"></label>
+                <input asp-for="LoanDate" type="date" class="form-control" max="@DateTime.Today.ToString("yyyy-MM-dd")" />
+                <span asp-validation-for="LoanDate" class="text-danger"></span>
+            </div>
+            <div class="col-md-4">
+                <label asp-for="Amount" class="form-label required"></label>
+                <input asp-for="Amount" class="form-control" id="loanAmount" inputmode="decimal" />
+                <span asp-validation-for="Amount" class="text-danger"></span>
+            </div>
+            <div class="col-md-4">
+                <label asp-for="CommissionPercentage" class="form-label"></label>
+                <input asp-for="CommissionPercentage" class="form-control" id="loanPct" inputmode="decimal" />
+                <span asp-validation-for="CommissionPercentage" class="text-danger"></span>
+                <small class="text-muted">Leave 0 if no commission was agreed.</small>
+            </div>
+            <div class="col-md-4">
+                <label asp-for="ExtraPayment" class="form-label"></label>
+                <input asp-for="ExtraPayment" class="form-control" id="loanExtra" inputmode="decimal" />
+                <span asp-validation-for="ExtraPayment" class="text-danger"></span>
+                <small class="text-muted">Leave 0 if none.</small>
+            </div>
+            <div class="col-12">
+                <div class="form-summary d-flex flex-wrap justify-content-between gap-2">
+                    <span>Commission: <strong id="previewCommission">0</strong></span>
+                    <span>Extra: <strong id="previewExtra">0</strong></span>
+                    <span>Total payable on this loan: <strong id="previewPayable">0</strong></span>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <label asp-for="ExpectedReturnDate" class="form-label"></label>
+                <input asp-for="ExpectedReturnDate" type="date" class="form-control" />
+                <span asp-validation-for="ExpectedReturnDate" class="text-danger"></span>
+                <small class="text-muted">Used for dashboard reminders.</small>
+            </div>
+            <div class="col-md-6">
+                <label asp-for="Purpose" class="form-label"></label>
+                <input asp-for="Purpose" class="form-control" />
+                <span asp-validation-for="Purpose" class="text-danger"></span>
+            </div>
+            <div class="col-12">
+                <label asp-for="Remarks" class="form-label"></label>
+                <textarea asp-for="Remarks" class="form-control" rows="2"></textarea>
+                <span asp-validation-for="Remarks" class="text-danger"></span>
+            </div>
+        </div>
+    </section>
+
+    <div class="form-actions">
+        <a class="btn btn-light" asp-action="Index" data-modal-cancel>Cancel</a>
+        <button class="btn btn-success" type="submit"><i class="bi bi-check2"></i> Record loan</button>
+    </div>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        (function () {
+            const amount = document.getElementById('loanAmount');
+            const pct = document.getElementById('loanPct');
+            const extra = document.getElementById('loanExtra');
+            const fmt = n => Math.round(n).toLocaleString('en-US');
+            const num = el => parseFloat(el.value) || 0;
+            function update() {
+                const commission = num(amount) * num(pct) / 100;
+                document.getElementById('previewCommission').textContent = fmt(commission);
+                document.getElementById('previewExtra').textContent = fmt(num(extra));
+                document.getElementById('previewPayable').textContent = fmt(num(amount) + commission + num(extra));
+            }
+            [amount, pct, extra].forEach(el => el.addEventListener('input', update));
+            update();
+        })();
+    </script>
+}

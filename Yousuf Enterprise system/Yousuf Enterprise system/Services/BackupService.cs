@@ -53,6 +53,9 @@ public class BackupService : IBackupService
             await WriteTableAsync("LedgerEntries", _db.LedgerEntries.AsNoTracking());
             await WriteTableAsync("BankAccounts", _db.BankAccounts.AsNoTracking());
             await WriteTableAsync("BankTransactions", _db.BankTransactions.AsNoTracking());
+            await WriteTableAsync("LoansReceived", _db.LoansReceived.AsNoTracking());
+            await WriteTableAsync("LoanRepayments", _db.LoanRepayments.AsNoTracking());
+            await WriteTableAsync("AuditLogs", _db.AuditLogs.AsNoTracking());
             await WriteTableAsync("ExpenseTypes", _db.ExpenseTypes.AsNoTracking());
             await WriteTableAsync("Expenses", _db.Expenses.AsNoTracking());
             await WriteTableAsync("DastiEntries", _db.DastiEntries.AsNoTracking());

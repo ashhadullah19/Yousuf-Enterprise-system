@@ -1,0 +1,119 @@
+@using Yousuf_Enterprise_system.Services
+@model List<PartyLoanSummary>
+@{
+    ViewData["Title"] = "Loans";
+    var today = DateTime.Today;
+
+    var cards = new[]
+    {
+        (Label: "Principal received", Value: Model.Sum(s => s.Principal), Icon: "bi-box-arrow-in-down", Tone: "blue", Hint: $"{Model.Count} part{(Model.Count == 1 ? "y" : "ies")}"),
+        (Label: "Commission / extra", Value: Model.Sum(s => s.Charges), Icon: "bi-percent", Tone: "amber", Hint: "Added to what is payable"),
+        (Label: "Total payable", Value: Model.Sum(s => s.TotalPayable), Icon: "bi-calculator", Tone: "purple", Hint: "Principal + commission / extra"),
+        (Label: "Outstanding", Value: Model.Sum(s => s.Outstanding), Icon: "bi-hourglass-split", Tone: "red", Hint: $"{Model.Sum(s => s.Returned):N0} already returned")
+    };
+}
+
+<div class="list-toolbar">
+    <div class="list-toolbar-actions">
+        <a class="btn btn-success" asp-action="Create" data-modal><i class="bi bi-plus-lg"></i> New loan</a>
+        <a class="btn btn-outline-success" asp-action="Return" data-modal><i class="bi bi-arrow-return-left"></i> Return payment</a>
+        <a class="btn btn-outline-secondary" asp-action="LoanReceivedReport"><i class="bi bi-file-earmark-text"></i> Loan report</a>
+        <a class="btn btn-outline-secondary" asp-action="ReturnPaymentReport"><i class="bi bi-file-earmark-text"></i> Return report</a>
+        @if (User.IsInRole(AppRoles.SuperAdmin))
+        {
+            <a class="btn btn-outline-secondary" asp-action="AuditLog"><i class="bi bi-shield-check"></i> Audit log</a>
+        }
+    </div>
+    <form class="list-toolbar-filters" method="get">
+        <input class="form-control filter-search" name="q" value="@ViewBag.Query" placeholder="Search party..." aria-label="Search party" />
+        <button class="btn btn-outline-secondary">Search</button>
+    </form>
+</div>
+
+<div class="row g-3 mb-3">
+    @foreach (var card in cards)
+    {
+        <div class="col-sm-6 col-xl-3">
+            <div class="kpi-card" data-tone="@card.Tone">
+                <div class="kpi-icon"><i class="bi @card.Icon"></i></div>
+                <div class="kpi-body">
+                    <div class="kpi-label">@card.Label</div>
+                    <div class="kpi-value" title="@card.Value.ToString("N0")">@card.Value.ToString("N0")</div>
+                    <div class="kpi-hint">@card.Hint</div>
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+<div class="table-card">
+<div class="table-responsive">
+<table class="table table-striped align-middle">
+    <thead>
+        <tr>
+            <th>Party</th>
+            <th class="text-end">Principal</th>
+            <th class="text-end">Commission / extra</th>
+            <th class="text-end">Total payable</th>
+            <th class="text-end">Returned</th>
+            <th class="text-end">Outstanding</th>
+            <th>Next due</th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+    @if (!Model.Any())
+    {
+        <tr class="empty-row"><td colspan="8">No loans recorded yet. Use "New loan" to add one.</td></tr>
+    }
+    @foreach (var s in Model)
+    {
+        <tr>
+            <td>
+                <a asp-action="Ledger" asp-route-partyId="@s.PartyId" class="fw-semibold">@s.PartyName</a>
+                @if (!string.IsNullOrWhiteSpace(s.Contact))
+                {
+                    <div class="small text-muted">@s.Contact</div>
+                }
+            </td>
+            <td class="text-end">@s.Principal.ToString("N0")</td>
+            <td class="text-end">@s.Charges.ToString("N0")</td>
+            <td class="text-end">@s.TotalPayable.ToString("N0")</td>
+            <td class="text-end">@s.Returned.ToString("N0")</td>
+            <td class="text-end">
+                @if (s.Outstanding > 0)
+                {
+                    <strong class="amount-debit">@s.Outstanding.ToString("N0")</strong>
+                }
+                else
+                {
+                    <span class="status-pill" data-tone="green">Settled</span>
+                }
+            </td>
+            <td>
+                @if (s.NextDueDate is DateTime due)
+                {
+                    <span class="@(due < today ? "amount-debit" : null)">@due.ToString("dd-MMM-yyyy")</span>
+                    @if (due < today)
+                    {
+                        <div class="small amount-debit">Overdue</div>
+                    }
+                }
+                else
+                {
+                    <span class="text-muted">-</span>
+                }
+            </td>
+            <td class="text-end text-nowrap">
+                <a class="btn btn-sm btn-outline-primary" asp-action="Ledger" asp-route-partyId="@s.PartyId">Ledger</a>
+                @if (s.Outstanding > 0)
+                {
+                    <a class="btn btn-sm btn-outline-success" asp-action="Return" asp-route-partyId="@s.PartyId" data-modal>Return</a>
+                }
+            </td>
+        </tr>
+    }
+    </tbody>
+</table>
+</div>
+</div>

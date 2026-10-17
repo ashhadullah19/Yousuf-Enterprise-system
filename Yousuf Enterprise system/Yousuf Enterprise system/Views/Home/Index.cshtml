@@ -127,6 +127,11 @@
     </div>
 </div>
 
+@if (Model.Loans is not null)
+{
+    <partial name="_LoanDashboard" model="Model.Loans" />
+}
+
 <div class="row g-3">
     <div class="col-lg-5">
         <section class="reminder-panel" data-tone="orange">

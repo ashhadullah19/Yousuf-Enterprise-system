@@ -1814,3 +1814,168 @@ a.report-tool:hover {
     -webkit-overflow-scrolling: touch;
   }
 }
+
+/* ---------- System settings page ---------- */
+.settings-intro {
+  margin-bottom: 1.25rem;
+}
+
+.settings-title {
+  margin: 0;
+  font-size: 1.35rem;
+  font-weight: 700;
+  color: #1f2d27;
+}
+
+.settings-subtitle {
+  margin: 0.2rem 0 0;
+  font-size: 0.9rem;
+  color: #6b7871;
+}
+
+/* Lays the cards out across the full page; undoes the single-card look other full-page forms get. */
+.app-content .app-form.settings-form {
+  max-width: none;
+  padding: 0;
+  background: none;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.settings-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.25rem;
+  align-items: start;
+}
+
+.settings-card {
+  min-width: 0;
+  padding: 1.25rem;
+  background: #fff;
+  border: 1px solid #eef1f2;
+  border-radius: 0.75rem;
+  box-shadow: 0 6px 20px rgba(20, 51, 43, 0.07);
+}
+
+.settings-card-wide {
+  grid-column: 1 / -1;
+}
+
+.settings-card-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.85rem;
+  margin-bottom: 1.1rem;
+  padding-bottom: 0.9rem;
+  border-bottom: 1px solid #eef1f2;
+}
+
+.settings-card-head h2 {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 700;
+  color: #1f2d27;
+}
+
+.settings-card-head p {
+  margin: 0.15rem 0 0;
+  font-size: 0.8rem;
+  color: #6b7871;
+}
+
+.settings-card-icon {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 0.65rem;
+  font-size: 1.15rem;
+  background: rgba(47, 111, 94, 0.12);
+  color: #2f6f5e;
+}
+
+.settings-card-icon[data-tone="purple"] { background: rgba(111, 66, 193, 0.12); color: #6f42c1; }
+.settings-card-icon[data-tone="blue"] { background: rgba(13, 110, 253, 0.12); color: #0d6efd; }
+.settings-card-icon[data-tone="orange"] { background: rgba(232, 89, 12, 0.12); color: #e8590c; }
+.settings-card-icon[data-tone="teal"] { background: rgba(20, 128, 122, 0.12); color: #14807a; }
+
+.settings-card-action {
+  width: 100%;
+}
+
+.logo-box {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 7rem;
+  margin-bottom: 1rem;
+  padding: 0.75rem;
+  background: #f7f9f8;
+  border: 1px dashed #cfd9d5;
+  border-radius: 0.6rem;
+}
+
+.logo-box img {
+  max-width: 100%;
+  max-height: 6rem;
+  object-fit: contain;
+}
+
+.logo-placeholder {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.85rem;
+  color: #8a9892;
+}
+
+.settings-savebar {
+  position: sticky;
+  bottom: 0;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-top: 1.25rem;
+  padding: 0.75rem 1rem;
+  background: rgba(255, 255, 255, 0.96);
+  border: 1px solid #eef1f2;
+  border-radius: 0.75rem;
+  box-shadow: 0 -4px 16px rgba(20, 51, 43, 0.08);
+  backdrop-filter: blur(4px);
+}
+
+.settings-savebar-note {
+  font-size: 0.82rem;
+  color: #6b7871;
+}
+
+@media (max-width: 991.98px) {
+  .settings-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 575.98px) {
+  .settings-card {
+    padding: 1rem;
+  }
+
+  .settings-title {
+    font-size: 1.15rem;
+  }
+
+  .settings-savebar {
+    justify-content: stretch;
+    padding: 0.6rem;
+  }
+
+  .settings-savebar .btn {
+    width: 100%;
+  }
+}

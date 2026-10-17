@@ -61,6 +61,7 @@ try
     builder.Services.AddScoped<IInvoiceService, InvoiceService>();
     builder.Services.AddScoped<ILedgerService, LedgerService>();
     builder.Services.AddScoped<IExportService, ExportService>();
+    builder.Services.AddScoped<ILoanService, LoanService>();
     builder.Services.AddScoped<IInvoicePdfService, InvoicePdfService>();
     builder.Services.AddScoped<IBackupService, BackupService>();
     builder.Services.AddHostedService<DailyBackupHostedService>();

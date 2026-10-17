@@ -1,0 +1,124 @@
+@using Yousuf_Enterprise_system.Services
+@model LoanDashboardData
+@{
+    var today = DateTime.Today;
+
+    var cards = new[]
+    {
+        (Label: "Principal borrowed", Value: Model.TotalPrincipal, Icon: "bi-box-arrow-in-down", Tone: "blue", Hint: "Loans received from parties"),
+        (Label: "Commission / extra", Value: Model.TotalCharges, Icon: "bi-percent", Tone: "amber", Hint: "Added on top of principal"),
+        (Label: "Total payable", Value: Model.TotalPayable, Icon: "bi-calculator", Tone: "purple", Hint: "To all parties"),
+        (Label: "Total returned", Value: Model.TotalReturned, Icon: "bi-arrow-return-left", Tone: "green", Hint: "Repaid so far"),
+        (Label: "Loan liability", Value: Model.TotalOutstanding, Icon: "bi-hourglass-split", Tone: "red", Hint: $"Outstanding across {Model.Parties.Count} part{(Model.Parties.Count == 1 ? "y" : "ies")}")
+    };
+
+    var duePanels = new[]
+    {
+        (Title: "Overdue loans", Subtitle: "Past the expected return date", Icon: "bi-exclamation-octagon", Tone: "red", Empty: "No overdue loans.", Items: Model.Overdue),
+        (Title: "Loans due today", Subtitle: "Expected back today", Icon: "bi-calendar-event", Tone: "orange", Empty: "Nothing due today.", Items: Model.DueToday),
+        (Title: "Upcoming return dates", Subtitle: "Next to fall due", Icon: "bi-calendar-check", Tone: "blue", Empty: "No upcoming return dates.", Items: Model.Upcoming)
+    };
+}
+
+<div class="d-flex align-items-center justify-content-between mb-2">
+    <h2 class="report-section-title mb-0">Loans received</h2>
+    <a asp-controller="Loans" asp-action="Index" class="small">Open loans <i class="bi bi-arrow-right"></i></a>
+</div>
+
+<div class="row g-3 mb-3">
+    @foreach (var card in cards)
+    {
+        <div class="col-sm-6 col-xl">
+            <div class="kpi-card" data-tone="@card.Tone">
+                <div class="kpi-icon"><i class="bi @card.Icon"></i></div>
+                <div class="kpi-body">
+                    <div class="kpi-label">@card.Label</div>
+                    <div class="kpi-value" title="@card.Value.ToString("N0")">@card.Value.ToString("N0")</div>
+                    <div class="kpi-hint">@card.Hint</div>
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+<div class="row g-3 mb-4">
+    @foreach (var panel in duePanels)
+    {
+        <div class="col-xl-4">
+            <section class="reminder-panel" data-tone="@panel.Tone">
+                <header class="reminder-header">
+                    <span class="reminder-header-icon"><i class="bi @panel.Icon"></i></span>
+                    <div class="reminder-header-text">
+                        <h2>@panel.Title</h2>
+                        <span>@panel.Subtitle</span>
+                    </div>
+                    @if (panel.Items.Any())
+                    {
+                        <span class="reminder-count">@panel.Items.Count</span>
+                    }
+                </header>
+                @if (!panel.Items.Any())
+                {
+                    <div class="reminder-empty"><i class="bi bi-check2-circle"></i><span>@panel.Empty</span></div>
+                }
+                else
+                {
+                    <ul class="reminder-list">
+                        @foreach (var item in panel.Items)
+                        {
+                            var days = (item.DueDate - today).Days;
+                            var state = days < 0 ? "is-overdue" : days == 0 ? "is-today" : "is-soon";
+                            var label = days < 0 ? $"Overdue · {-days} day{(days == -1 ? "" : "s")}" : days == 0 ? "Due today" : $"In {days} day{(days == 1 ? "" : "s")}";
+                            <li class="reminder-item @state">
+                                <div class="reminder-main">
+                                    <div class="reminder-title">@item.PartyName</div>
+                                    <div class="reminder-meta">
+                                        <a asp-controller="Loans" asp-action="Ledger" asp-route-partyId="@item.PartyId">@item.LoanNumber</a>
+                                        <span class="reminder-dot" aria-hidden="true"></span>
+                                        <span><i class="bi bi-calendar-event"></i> @item.DueDate.ToString("dd MMM yyyy")</span>
+                                    </div>
+                                </div>
+                                <div class="reminder-side">
+                                    <div class="reminder-amount">@item.Remaining.ToString("N0")</div>
+                                    <span class="reminder-pill">@label</span>
+                                </div>
+                            </li>
+                        }
+                    </ul>
+                }
+            </section>
+        </div>
+    }
+</div>
+
+<section class="report-panel mb-4">
+    <header class="report-panel-header">
+        <h2>Party-wise outstanding loans</h2>
+        <span class="text-muted small">What is still owed to each party</span>
+    </header>
+    @if (!Model.Parties.Any())
+    {
+        <div class="report-empty">No outstanding loans.</div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table table-sm align-middle mb-0">
+                <thead><tr><th>Party</th><th class="text-end">Total payable</th><th class="text-end">Returned</th><th class="text-end">Outstanding</th><th>Next due</th></tr></thead>
+                <tbody>
+                @foreach (var p in Model.Parties)
+                {
+                    <tr>
+                        <td><a asp-controller="Loans" asp-action="Ledger" asp-route-partyId="@p.PartyId">@p.PartyName</a></td>
+                        <td class="text-end">@p.TotalPayable.ToString("N0")</td>
+                        <td class="text-end">@p.Returned.ToString("N0")</td>
+                        <td class="text-end"><strong class="amount-debit">@p.Outstanding.ToString("N0")</strong></td>
+                        <td>@(p.NextDueDate?.ToString("dd-MMM-yyyy") ?? "-")</td>
+                    </tr>
+                }
+                </tbody>
+                <tfoot><tr><th>Total</th><th class="text-end">@Model.Parties.Sum(p => p.TotalPayable).ToString("N0")</th><th class="text-end">@Model.Parties.Sum(p => p.Returned).ToString("N0")</th><th class="text-end">@Model.Parties.Sum(p => p.Outstanding).ToString("N0")</th><th></th></tr></tfoot>
+            </table>
+        </div>
+    }
+</section>
